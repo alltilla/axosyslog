@@ -63,8 +63,7 @@ a few extra tools, often needed during development.
 
 devshell is based on Ubuntu, which builds its packages with frame pointers, so
 `perf record --call-graph fp` can unwind through glibc and glib too. Configure
-with `--disable-debug` (`-O2 -g -fno-omit-frame-pointer`) for profiling. perf
-needs `--cap-add=PERFMON` on `docker run`.
+with `--disable-debug` (`-O2 -g -fno-omit-frame-pointer`) for profiling.
 
 Steps for the manual build after entering into the containers shell:
 
