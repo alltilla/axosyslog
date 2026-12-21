@@ -40,22 +40,7 @@ jobs:
     strategy:
       matrix:
         image:
-          - almalinux-8
-          - almalinux-9
-          - almalinux-10
-          - fedora-44
-          - debian-bookworm
-          - debian-sid
-          - debian-testing
-          - debian-trixie
-          - ubuntu-focal
-          - ubuntu-jammy
-          - ubuntu-noble
-          - ubuntu-plucky
-          - ubuntu-questing
-          - ubuntu-resolute
           - devshell
-          - tarball
       fail-fast: false
     steps:
       - name: Checkout source code

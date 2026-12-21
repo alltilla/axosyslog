@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,7 +19,10 @@ jobs:
     name: General
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/axoflow/axosyslog-dbld-devshell:latest
+      image: ghcr.io/alltilla/axosyslog-dbld-devshell:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       options: --privileged --ulimit core=-1
 
     strategy:
@@ -204,7 +208,10 @@ jobs:
     name: Distcheck
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/axoflow/axosyslog-dbld-devshell:latest
+      image: ghcr.io/alltilla/axosyslog-dbld-devshell:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       options: --security-opt seccomp=unconfined --ulimit core=-1
 
     steps:
@@ -288,7 +295,15 @@ jobs:
           "
           MAKE_ARGS="-j $(nproc)"
           DEFAULT_IMAGE=devshell
-          gh_export CONFIGURE_OPTS MAKE_ARGS DEFAULT_IMAGE
+          CONTAINER_REGISTRY=ghcr.io/alltilla
+          gh_export CONFIGURE_OPTS MAKE_ARGS DEFAULT_IMAGE CONTAINER_REGISTRY
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v4.1.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the binaries (PR)
         run: |
@@ -402,7 +417,10 @@ jobs:
     name: Style check
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/axoflow/axosyslog-dbld-devshell:latest
+      image: ghcr.io/alltilla/axosyslog-dbld-devshell:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout AxoSyslog source
@@ -459,7 +477,10 @@ jobs:
     name: Copyright check
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/axoflow/axosyslog-dbld-devshell:latest
+      image: ghcr.io/alltilla/axosyslog-dbld-devshell:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       env:
         COPYRIGHTVERBOSITY: 1
 
@@ -486,7 +507,10 @@ jobs:
     name: Commits check
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/axoflow/axosyslog-dbld-devshell:latest
+      image: ghcr.io/alltilla/axosyslog-dbld-devshell:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout AxoSyslog source
