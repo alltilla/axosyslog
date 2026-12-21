@@ -13,5 +13,5 @@ RUN /dbld/builddeps install_perf
 RUN /dbld/builddeps install_apt_packages
 RUN /dbld/builddeps install_clickhouse_server_for_light
 
-# the Ubuntu base has OpenJDK, and a --monolithic build links libjvm.so directly
+# the Ubuntu base has OpenJDK, and mod-java links libjvm.so
 RUN /dbld/builddeps set_jvm_paths
