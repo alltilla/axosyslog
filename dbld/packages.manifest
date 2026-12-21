@@ -44,16 +44,16 @@ which				[fedora]
 #############################################################################
 # eBPF related tools
 #############################################################################
-clang				[tarball, devshell]
-libbpf-dev			[tarball, devshell]
-bpftool				[tarball, devshell]
+clang				[tarball]
+libbpf-dev			[tarball]
+bpftool				[tarball]
 
 #############################################################################
 # Tarball related tools
 #############################################################################
 
 # docbook to generate man pages
-docbook-xsl                     [tarball, devshell]
+docbook-xsl                     [tarball]
 docbook-style-xsl               [fedora]
 
 #############################################################################
