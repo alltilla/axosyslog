@@ -72,7 +72,7 @@ class SyslogNg(object):
             teardown,
         )
 
-    def start(self, config: SyslogNgConfig, startup_timeout: float = DEFAULT_TIMEOUT) -> Popen:
+    def start(self, config: SyslogNgConfig, startup_timeout: float = 60) -> Popen:
         if self._process:
             raise Exception("syslog-ng has been already started")
 
