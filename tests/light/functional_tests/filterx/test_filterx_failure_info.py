@@ -134,6 +134,9 @@ def _get_errors_of_failing_block(syslog_ng, config, failing_block):
         "m = regexp_search(nonexisting, /foo/);",
         "m = regexp_subst(5, /a/, 'b');",
         "s = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!'; m = s =~ /^(a+)+$/;",
+        "switch ($MSG) { case nonexisting: a = 1; default: a = 2; };",
+        "switch (5) { case nonexisting..7: a = 1; default: a = 2; };",
+        "switch (5) { case 3..nonexisting: a = 1; default: a = 2; };",
     ], ids=[
         "isset_missing_parent",
         "isset_missing_key_variable",
@@ -141,6 +144,9 @@ def _get_errors_of_failing_block(syslog_ng, config, failing_block):
         "regexp_search",
         "regexp_subst",
         "regexp_match_limit",
+        "switch_case",
+        "switch_range_lower",
+        "switch_range_upper",
     ],
 )
 def test_suppressed_errors_are_not_in_failure_info(syslog_ng, config, suppressed_error):
