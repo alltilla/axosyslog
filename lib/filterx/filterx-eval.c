@@ -168,14 +168,20 @@ filterx_eval_push_error_info_printf(const gchar *message, const gchar *fmt, ...)
 }
 
 static void
-_clear_errors(FilterXEvalContext *context)
+_clear_errors_since(FilterXEvalContext *context, gint first)
 {
-  for (gint i = 0; i < context->error_count; i++)
+  for (gint i = first; i < context->error_count; i++)
     {
       filterx_error_clear(&context->errors[i]);
     }
 
-  context->error_count = 0;
+  context->error_count = first;
+}
+
+static void
+_clear_errors(FilterXEvalContext *context)
+{
+  _clear_errors_since(context, 0);
 }
 
 void
@@ -244,12 +250,18 @@ filterx_eval_format_error_location_tag(gint index)
 void
 filterx_eval_dump_errors(const gchar *message)
 {
+  filterx_eval_dump_errors_since(message, 0);
+}
+
+void
+filterx_eval_dump_errors_since(const gchar *message, gint first)
+{
   if (debug_flag)
     {
       gint error_count = filterx_eval_get_error_count();
       gchar buf[FILTERX_EVAL_ERROR_IDX_FMT_SIZE];
 
-      for (gint err_idx = 0; err_idx < error_count; err_idx++)
+      for (gint err_idx = first; err_idx < error_count; err_idx++)
         {
           msg_debug(message,
                     filterx_eval_format_error_index_tag(err_idx, buf),
@@ -258,7 +270,9 @@ filterx_eval_dump_errors(const gchar *message)
         }
     }
 
-  filterx_eval_clear_errors();
+  FilterXEvalContext *context = filterx_eval_get_context();
+  if (context)
+    _clear_errors_since(context, first);
 }
 
 static inline FilterXFailureInfo *
