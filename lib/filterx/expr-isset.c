@@ -22,13 +22,18 @@
 
 #include "filterx/expr-isset.h"
 #include "filterx/object-primitive.h"
+#include "filterx/filterx-eval.h"
 
 static FilterXObject *
 _eval_isset(FilterXExpr *s)
 {
   FilterXUnaryOp *self = (FilterXUnaryOp *) s;
 
-  return filterx_boolean_new(filterx_expr_is_set(self->operand));
+  gint first_error = filterx_eval_get_error_count();
+  gboolean is_set = filterx_expr_is_set(self->operand);
+  filterx_eval_dump_errors_since("FilterX: isset() suppressing error", first_error);
+
+  return filterx_boolean_new(is_set);
 }
 
 FilterXExpr *

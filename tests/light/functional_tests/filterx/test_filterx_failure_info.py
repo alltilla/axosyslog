@@ -108,3 +108,40 @@ def test_all_filterx_types_in_failure_info(syslog_ng, config, filterx_value_type
 
     assert input_message in destination.read_log()
     assert syslog_ng.wait_for_message_in_console_log(failure_info_error)
+
+
+def _get_errors_of_failing_block(syslog_ng, config, failing_block):
+    source = config.create_example_msg_generator_source(num=1, template='"test message"')
+    fx_failure_info_enable = config.create_filterx("failure_info_enable(collect_falsy=true);")
+    failing_path = config.create_inner_logpath(statements=[config.create_filterx(failing_block)])
+
+    fx_failure_info_collect = config.create_filterx("$failure_info = failure_info();")
+    destination = config.create_file_destination(file_name="output.log", template='"${failure_info}\n"')
+    last_path = config.create_inner_logpath(statements=[fx_failure_info_collect, destination])
+
+    config.create_logpath(statements=[source, fx_failure_info_enable, failing_path, last_path])
+
+    syslog_ng.start(config)
+
+    return [error["error"] for block in json.loads(destination.read_log()) for error in block["errors"]]
+
+
+@pytest.mark.parametrize(
+    "suppressed_error", [
+        "d = {}; isset(d.a.b);",
+        "d = {}; isset(d[nonexisting]);",
+        "d = {}; isset(d[[1]]);",
+    ], ids=[
+        "isset_missing_parent",
+        "isset_missing_key_variable",
+        "isset_invalid_key",
+    ],
+)
+def test_suppressed_errors_are_not_in_failure_info(syslog_ng, config, suppressed_error):
+    errors = _get_errors_of_failing_block(syslog_ng, config, suppressed_error + " false;")
+    assert errors == ["bailing out due to a falsy expr: false"]
+
+
+def test_isset_keeps_the_errors_of_earlier_arguments(syslog_ng, config):
+    errors = _get_errors_of_failing_block(syslog_ng, config, 'd = {}; m = glob_match(nonexisting, isset(d.p) ? d.p : "*");')
+    assert errors[0] == 'No such variable: "nonexisting"'
