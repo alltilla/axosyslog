@@ -137,6 +137,7 @@ def _get_errors_of_failing_block(syslog_ng, config, failing_block):
         "switch ($MSG) { case nonexisting: a = 1; default: a = 2; };",
         "switch (5) { case nonexisting..7: a = 1; default: a = 2; };",
         "switch (5) { case 3..nonexisting: a = 1; default: a = 2; };",
+        "r = otel_resource(); set_fields(r, overrides={\"dropped_attributes_count\": [\"invalid\", 5]});",
     ], ids=[
         "isset_missing_parent",
         "isset_missing_key_variable",
@@ -147,6 +148,7 @@ def _get_errors_of_failing_block(syslog_ng, config, failing_block):
         "switch_case",
         "switch_range_lower",
         "switch_range_upper",
+        "set_fields",
     ],
 )
 def test_suppressed_errors_are_not_in_failure_info(syslog_ng, config, suppressed_error):
