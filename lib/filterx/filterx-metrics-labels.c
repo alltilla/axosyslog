@@ -335,6 +335,8 @@ _format_expr(FilterXExpr *expr, DynMetricsStore *store, StatsClusterLabel **labe
   FilterXObject *typed_obj = filterx_ref_unwrap_ro(obj);
   if (filterx_object_is_type(typed_obj, &FILTERX_TYPE_NAME(metrics_labels)))
     {
+      /* the labels borrow from the object, which may be a temporary */
+      filterx_eval_store_weak_ref(typed_obj);
       *labels = filterx_object_metrics_labels_get_value_ref(typed_obj, len);
       g_assert(labels);
       goto exit;
