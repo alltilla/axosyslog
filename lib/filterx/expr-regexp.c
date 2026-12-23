@@ -49,6 +49,7 @@ _regexp_match_eval(FilterXExpr *s)
   FilterXReMatchState state;
   filterx_expr_rematch_state_init(&state);
 
+  gint first_error = filterx_eval_get_error_count();
   gboolean matched = filterx_regexp_match_eval(self->lhs, self->pattern, &state);
   if (!state.match_data)
     {
@@ -60,6 +61,8 @@ _regexp_match_eval(FilterXExpr *s)
   result = filterx_boolean_new(matched != self->invert);
 
 exit:
+  if (result)
+    filterx_eval_dump_errors_since("FilterX: =~ suppressing error", first_error);
   filterx_expr_rematch_state_cleanup(&state);
   return result;
 }

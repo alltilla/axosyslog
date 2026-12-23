@@ -202,6 +202,7 @@ _subst_eval(FilterXExpr *s)
   FilterXReMatchState state;
   filterx_expr_rematch_state_init(&state);
 
+  gint first_error = filterx_eval_get_error_count();
   gboolean matched = filterx_regexp_match_eval(self->string_expr, self->pattern, &state);
   if (!matched)
     {
@@ -220,6 +221,8 @@ _subst_eval(FilterXExpr *s)
   result = _replace_matches(self, &state);
 
 exit:
+  if (result)
+    filterx_eval_dump_errors_since("FilterX: regexp_subst() suppressing error", first_error);
   filterx_expr_rematch_state_cleanup(&state);
   return result;
 }

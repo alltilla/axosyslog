@@ -182,6 +182,7 @@ _eval_regexp_search(FilterXExpr *s)
   filterx_expr_rematch_state_init(&state);
   state.flags = self->flags;
 
+  gint first_error = filterx_eval_get_error_count();
   gboolean success = filterx_regexp_match_eval(self->lhs, self->pattern, &state);
   if (!success)
     {
@@ -205,6 +206,8 @@ _eval_regexp_search(FilterXExpr *s)
     result = _store_matches_to_dict(self->pattern, &state);
 
 exit:
+  if (result)
+    filterx_eval_dump_errors_since("FilterX: regexp_search() suppressing error", first_error);
   filterx_expr_rematch_state_cleanup(&state);
   return result;
 }
