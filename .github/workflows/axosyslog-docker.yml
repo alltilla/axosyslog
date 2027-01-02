@@ -22,6 +22,10 @@ on:
       snapshot-tags: # comma-separated
         required: false
         type: string
+      profile-guided:
+        required: false
+        type: boolean
+        default: true
 
 env:
   DEBUG_PLATFORM: linux/amd64
@@ -117,6 +121,7 @@ jobs:
           build-args: |
             PKG_TYPE=${{ inputs.type }}
             SNAPSHOT_VERSION=${{ inputs.snapshot-version }}
+            PROFILE_GUIDED=${{ inputs.profile-guided }}
 
       - name: Export digest
         env:
