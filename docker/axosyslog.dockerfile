@@ -33,6 +33,8 @@ FROM ghcr.io/axoflow/axosyslog-builder:$ALPINE_VERSION AS apkbuilder
 
 ARG PKG_TYPE=stable
 ARG SNAPSHOT_VERSION
+# false: a shorter build, but a slower syslog-ng
+ARG PROFILE_GUIDED=true
 
 ADD --chown=builder:builder apkbuild .
 

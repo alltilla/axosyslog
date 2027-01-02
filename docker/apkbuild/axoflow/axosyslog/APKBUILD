@@ -61,12 +61,19 @@ subpackages="
 	$pkgname-doc
 	"
 source="https://github.com/axoflow/axosyslog/releases/download/axosyslog-$pkgver/axosyslog-$pkgver.tar.gz
+	pgo-training.sh
+	pgo-training.conf
+	pgo-samples.log
 	"
 builddir="$srcdir/axosyslog-$pkgver"
 install="$pkgname.post-install"
 
-build() {
-	CFLAGS="$CFLAGS -flto=auto -ffat-lto-objects -g -O3" \
+_configure() {
+	local profile_flags="$1" lto_flags="$2"; shift 2
+
+	# CFLAGS also reach clang, which compiles the JIT bitcode and cannot use the profile of GCC
+	CC="gcc${profile_flags:+ $profile_flags}" \
+	CFLAGS="$CFLAGS $lto_flags -g -O3" \
 	./configure \
 		--prefix=/usr \
 		--sysconfdir=/etc/syslog-ng \
@@ -88,7 +95,41 @@ build() {
 		--disable-smtp \
 		--disable-systemd \
 		--disable-java \
-		--disable-java-modules
+		--disable-java-modules \
+		"$@"
+}
+
+_train() {
+	local profile="$1" root="$srcdir/pgo-root"
+
+	# the training runs no C++ module, and the C code does not depend on them
+	_configure "-fprofile-generate=$profile -fprofile-update=prefer-atomic" "" \
+		--disable-cpp --disable-grpc --disable-arrow-flight
+	make
+	make DESTDIR="$root" install
+
+	# the test programs of configure write a profile too, and the second configure cannot use it
+	rm -rf "$profile"
+	timeout 600 "$srcdir"/pgo-training.sh "$root"
+
+	# the list of the modules, it is different in the second build
+	rm "$profile"/*builtin-modules.gcda
+
+	# keep the generated sources of the tarball
+	make clean BUILT_SOURCES=
+	rm -rf "$root"
+}
+
+build() {
+	local profile="$srcdir/pgo-profile" profile_flags=""
+
+	if [ "$PROFILE_GUIDED" != "false" ] && [ "$CARCH" != "armv7" ]; then
+		_train "$profile"
+		# GCC finds the profile of an object by its path, which is the same in both builds
+		profile_flags="-fprofile-use=$profile -fprofile-partial-training -fprofile-correction -Wno-missing-profile"
+	fi
+
+	_configure "$profile_flags" "-flto=auto -ffat-lto-objects"
 	make
 }
 
